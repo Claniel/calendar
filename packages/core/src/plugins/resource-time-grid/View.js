@@ -2,7 +2,8 @@ import {computed, each, effect, signal, swap, tick, untrack, when} from 'lowrend
 import {isRtl} from '#lib';
 import {ColHead, DayHeader, prop} from '#components';
 import {slotState, timeGridState} from '../time-grid/state.js';
-import TimeGridView, {NowIndicator} from '../time-grid/View.js';
+import TimeGridView from '../time-grid/View.js';
+import {NowIndicator} from '../time-grid/NowIndicator.js';
 import {grid, viewResources} from './derived.js';
 import {Label} from './Label.js';
 

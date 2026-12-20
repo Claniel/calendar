@@ -1,15 +1,14 @@
 import {computed, each, effect, onCleanup, signal, swap, tags, tick, untrack, when} from 'lowrender';
 import {
-    addDuration, bgEvent, cloneDate, contentFrom, contentResized, createContent, createWeekNumberContent,
-    datesEqual, empty, floor, height, intersectionObserver, isRtl, max, min, rect, resizeObserver, toISOString,
-    toLocalDate, toSeconds, toTime, uid
+    contentFrom, contentResized, createContent, createWeekNumberContent, datesEqual, empty, isRtl, max, min, rect,
+    resizeObserver, toISOString, toLocalDate, toSeconds, toTime, uid
 } from '#lib';
-import {
-    attach, BaseDay, ColHead, DayHeader, InteractableEvent, observeSize, prop, setMainEl
-} from '#components';
-import {SlotLines} from '../time-grid/View.js';
+import {attach, ColHead, DayHeader, observeSize, prop, setMainEl} from '#components';
 import {getSlotTimeLimits, layoutChunks} from './lib.js';
 import {timelineState} from './state.js';
+import {Day} from './Day.js';
+import {Event} from './Event.js';
+import {NowIndicator} from './NowIndicator.js';
 
 let {aside, div, header, section, span, time} = tags;
 let index = (item, index) => index;
@@ -225,108 +224,4 @@ export default function View({state, viewState = timelineState(state), sidebar})
     }
 
     return when(() => !empty(viewState.grid) && !empty(days()), Main);
-}
-
-function Day({state, viewState, day, resourceFromPoint, noIeb}) {
-    let date = prop(day, 'dayStart');
-    let el = BaseDay({
-        state,
-        viewState,
-        date,
-        allDay: () => viewState.monthView,
-        disabled: prop(day, 'disabled'),
-        highlight: prop(day, 'highlight'),
-        noIeb,
-        resourceFromPoint,
-        dateFromPoint(x) {
-            if (viewState.monthView) {
-                return date.value;
-            }
-            let dayRect = rect(el);
-            let scaleX = dayRect.width / el.offsetWidth;
-            let {snap} = viewState;
-            return addDuration(
-                cloneDate(day.value.start),
-                snap.duration,
-                floor((isRtl() ? dayRect.right - x : x - dayRect.left) / (state.options.slotWidth * snap.ratio * scaleX))
-            );
-        },
-        content: () => when(() => !viewState.monthView, () => SlotLines({
-            state, viewState, slots: () => viewState.daySlots[toTime(date.value)]
-        }))
-    });
-
-    return el;
-}
-
-/** refs: the map where the event leaves its functions for the view under its id */
-function Event({state, viewState, chunk, id, refs}) {
-    let {options} = state;
-    let margin = signal(1);
-    let el = InteractableEvent({
-        state,
-        viewState,
-        chunk,
-        axis: 'x',
-        forceMargin: () => [margin.value, chunk.value.gridRow],
-        styles(style) {
-            let {gridColumn, gridRow, dates, left, width, event} = chunk.value;
-            style['grid-column'] = `${gridColumn} / span ${dates.length}`;
-            style['grid-row'] = gridRow;
-            if (!viewState.monthView) {
-                let step = toSeconds(options.slotDuration);
-                style['inset-inline-start'] = `${left / step * options.slotWidth}px`;
-                style['inline-size'] = `${width / step * options.slotWidth}px`;
-            }
-            if (!bgEvent(event.display)) {
-                // Force margin for helper events
-                let [_margin, _gridRow] = event._margin ?? [];
-                style['margin-block-start'] = `${gridRow === _gridRow ? _margin : margin.value}px`;
-            }
-            return style;
-        }
-    });
-    if (refs) {
-        refs.set(id, {
-            measure: () => height(el),
-            reposition: () => margin.value = chunk.value.top
-        });
-        onCleanup(() => refs.delete(id));
-    }
-
-    return el;
-}
-
-function NowIndicator({state, viewState}) {
-    let {options} = state;
-    let day = computed(() => viewState.grid[0].find(day => datesEqual(day.dayStart, state.today)));
-    let left = computed(() => {
-        let {now} = state;
-        let {start, end} = day.value ?? {};
-        return !start || now < start || now > end
-            ? null
-            : (now - start) / 1000 / toSeconds(options.slotDuration) * options.slotWidth;
-    });
-
-    return when(() => left.value !== null, () => attach(
-        div({
-            class: () => options.theme.nowIndicator,
-            style: () => ({
-                'grid-column': day.value.gridColumn + 1,
-                'grid-row': `2 / span ${viewState.grid.length}`,
-                'inset-inline-start': `${left.value}px`
-            })
-        }),
-        () => {
-            let margin = `${viewState.sidebarWidth + 1}px`;
-            return intersectionObserver(
-                (el, entry) => el.classList.toggle(options.theme.hidden, !entry.isIntersecting),
-                {
-                    root: state.mainEl,
-                    rootMargin: isRtl() ? `0px -${margin} 0px 0px` : `0px 0px 0px -${margin}`,
-                    threshold: 0.0
-                }
-            );
-        }
-    ));
 }
