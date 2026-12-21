@@ -1,5 +1,5 @@
 import {computed, tags, when} from 'lowrender';
-import {datesEqual, intersectionObserver, isRtl, toSeconds} from '#lib';
+import {datesEqual, intersectionObserver, isRtl, length, toSeconds} from '#lib';
 import {attach} from '#components';
 
 let {div} = tags;
@@ -20,7 +20,7 @@ export function NowIndicator({state, viewState}) {
             class: () => options.theme.nowIndicator,
             style: () => ({
                 'grid-column': day.value.gridColumn + 1,
-                'grid-row': `2 / span ${viewState.grid.length}`,
+                'grid-row': `2 / span ${length(viewState.grid)}`,
                 'inset-inline-start': `${left.value}px`
             })
         }),

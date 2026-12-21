@@ -1,6 +1,6 @@
 import {
     addDuration, assign, assignChunkId, cloneDate, createContent, createEventChunk, DAY_IN_SECONDS, eventIntersects,
-    subtractDay
+    length, subtractDay
 } from '#lib';
 
 export function createChunks(event, days, withId = true) {
@@ -33,7 +33,7 @@ export function groupChunks(chunks) {
         let group = groups[gridColumn];
         let column = 0;
         if (group && chunk.start < group.end) {
-            for (; column < group.columns.length; ++ column) {
+            for (; column < length(group.columns); ++ column) {
                 if (group.columns[column].at(-1).end <= chunk.start) {
                     break;
                 }
@@ -47,7 +47,7 @@ export function groupChunks(chunks) {
                 end: chunk.end
             };
         }
-        if (group.columns.length < column + 1) {
+        if (length(group.columns) < column + 1) {
             group.columns.push([]);
         }
         group.columns[column].push(chunk);

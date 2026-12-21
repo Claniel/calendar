@@ -1,5 +1,5 @@
 import {onCleanup, signal} from 'lowrender';
-import {bgEvent, height, toSeconds} from '#lib';
+import {bgEvent, height, length, toSeconds} from '#lib';
 import {InteractableEvent} from '#components';
 
 /** refs: the map where the event leaves its functions for the view under its id */
@@ -14,7 +14,7 @@ export function Event({state, viewState, chunk, id, refs}) {
         forceMargin: () => [margin.value, chunk.value.gridRow],
         styles(style) {
             let {gridColumn, gridRow, dates, left, width, event} = chunk.value;
-            style['grid-column'] = `${gridColumn} / span ${dates.length}`;
+            style['grid-column'] = `${gridColumn} / span ${length(dates)}`;
             style['grid-row'] = gridRow;
             if (!viewState.monthView) {
                 let step = toSeconds(options.slotDuration);

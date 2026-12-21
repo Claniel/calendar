@@ -1,5 +1,5 @@
 import {computed, each, tags, when} from 'lowrender';
-import {uid} from '#lib';
+import {assign, uid} from '#lib';
 import {slotState} from '../time-grid/state.js';
 import {timelineState} from '../timeline/state.js';
 import TimelineView from '../timeline/View.js';
@@ -12,7 +12,7 @@ let {div} = tags;
 
 export default function View({state}) {
     let {options} = state;
-    let viewState = Object.assign(slotState(state), {
+    let viewState = assign(slotState(state), {
         viewResources: computed(viewResources(state)),
         nestedResources: computed(nestedResources(state))
     });

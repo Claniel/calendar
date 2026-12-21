@@ -1,4 +1,4 @@
-import {toSeconds} from '#lib';
+import {length, toSeconds} from '#lib';
 import {InteractableEvent} from '#components';
 
 export function Event({state, viewState, chunk}) {
@@ -20,7 +20,7 @@ export function Event({state, viewState, chunk}) {
             style['max-block-size'] = `${maxHeight / step * slotHeight}px`;
             let maxWidth = '100% - var(--ec-event-col-gap)';
             if (group) {
-                let groupColumns = group.columns.length;
+                let groupColumns = length(group.columns);
                 style['z-index'] = `${groupColumn + 1}`;
                 style['inset-inline-start'] = `calc((${maxWidth}) / ${groupColumns} * ${groupColumn})`;
                 style['inline-size'] = `calc((${maxWidth}) / ${groupColumns} * ${(options.slotEventOverlap ? 0.5 * (1 + groupColumns - groupColumn) : 1)})`;

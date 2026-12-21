@@ -1,5 +1,5 @@
 import {computed, each, effect, signal, store, tags, tick, untrack, when} from 'lowrender';
-import {contentFrom, contentResized, empty, intl, resizeObserver, runReposition} from '#lib';
+import {assign, contentFrom, contentResized, empty, intl, length, resizeObserver, runReposition} from '#lib';
 import {attach, setMainEl} from '#components';
 import {mapProxy} from '../../storage/proxy.js';
 import {part} from '../time-grid/state.js';
@@ -14,7 +14,7 @@ let index = (item, index) => index;
 function createViewState(state) {
     let viewState = store({hiddenChunks: mapProxy()});
     let chunks = computed(eventChunks(state, viewState));
-    return Object.assign(viewState, {
+    return assign(viewState, {
         colsCount: computed(colsCount(state)),
         grid: computed(grid(state, viewState)),
         gridEl: signal(),
@@ -69,14 +69,14 @@ export default function View({state}) {
                 state,
                 viewState,
                 day,
-                noIeb: () => (i + 1) % viewState.grid[0].length === 0,
-                noBeb: () => i >= days().length - viewState.grid[0].length
+                noIeb: () => (i + 1) % length(viewState.grid[0]) === 0,
+                noBeb: () => i >= length(days()) - length(viewState.grid[0])
             }))
         );
         let el = setMainEl(state, section(
             {
                 class: () => [options.theme.main, options.dayMaxEvents === true && options.theme.uniform],
-                style: () => ({'--ec-grid-cols': viewState.grid[0].length, '--ec-grid-rows': viewState.grid.length})
+                style: () => ({'--ec-grid-cols': length(viewState.grid[0]), '--ec-grid-rows': length(viewState.grid)})
             },
             header({class: cls('header')},
                 div({class: cls('grid'), role: 'row'},

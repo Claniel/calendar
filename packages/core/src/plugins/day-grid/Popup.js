@@ -1,5 +1,7 @@
 import {computed, each, effect, signal, tags, untrack} from 'lowrender';
-import {assign, contentFrom, createEventChunk, keyEnter, outsideEvent, rect, stopPropagation, toISOString} from '#lib';
+import {
+    assign, contentFrom, createEventChunk, keyEnter, length, outsideEvent, rect, stopPropagation, toISOString
+} from '#lib';
 import {attach} from '#components';
 import {Event} from './Event.js';
 
@@ -17,7 +19,7 @@ export function Popup({state, viewState}) {
         return viewState.chunks
             .filter(chunk =>
                 chunk.gridRow === gridRow && chunk.gridColumn <= gridColumn &&
-                chunk.gridColumn + chunk.dates.length > gridColumn
+                chunk.gridColumn + length(chunk.dates) > gridColumn
             )
             .map(chunk => assign({}, chunk, createEventChunk(chunk.event, dayStart, dayEnd)))
             .sort((a, b) => a.top - b.top);
@@ -93,7 +95,7 @@ export function Popup({state, viewState}) {
 
     effect(() => untrack(() => el.show()));
     effect(() => {
-        if (chunks.value.length) {
+        if (length(chunks.value)) {
             untrack(position);
         } else {
             close();

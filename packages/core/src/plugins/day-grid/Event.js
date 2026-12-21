@@ -1,5 +1,5 @@
 import {effect, onCleanup, signal, tags} from 'lowrender';
-import {bgEvent, height, max, pointerEvent, previewEvent, repositionEvent, toTime} from '#lib';
+import {bgEvent, height, length, max, pointerEvent, previewEvent, repositionEvent, toTime} from '#lib';
 import {InteractableEvent} from '#components';
 
 let {a, span} = tags;
@@ -17,7 +17,7 @@ export function Event({state, viewState, chunk, id, refs, inPopup = false}) {
 
     function footHeight(dayEl) {
         let h = 0;
-        for (let i = 0; i < chunk.value.dates.length && dayEl; ++i) {
+        for (let i = 0; i < length(chunk.value.dates) && dayEl; ++i) {
             h = max(h, height(dayEl.lastElementChild));
             dayEl = dayEl.nextElementSibling;
         }
@@ -41,7 +41,7 @@ export function Event({state, viewState, chunk, id, refs, inPopup = false}) {
         forceMargin: () => [margin.value, chunk.value.gridRow],
         styles(style) {
             let {gridColumn, gridRow, dates, event} = chunk.value;
-            style['grid-column'] = `${gridColumn} / span ${dates.length}`;
+            style['grid-column'] = `${gridColumn} / span ${length(dates)}`;
             style['grid-row'] = gridRow;
             if (!bgEvent(event.display)) {
                 let marginTop = inPopup ? 1 : margin.value;

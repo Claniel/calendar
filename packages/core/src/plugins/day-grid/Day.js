@@ -1,7 +1,7 @@
 import {computed, tags, when} from 'lowrender';
 import {
-    contentFrom, createContent, createWeekNumberContent, getWeekNumber, getWeekNumberDay, keyEnter, stopPropagation,
-    toISOString, toTime
+    contentFrom, createContent, createWeekNumberContent, getWeekNumber, getWeekNumberDay, keyEnter, length,
+    stopPropagation, toISOString, toTime
 } from '#lib';
 import {attach, BaseDay, prop} from '#components';
 
@@ -23,7 +23,7 @@ export function Day({state, viewState, day, noIeb, noBeb}) {
     // More link
     let hiddenChunks = computed(() => viewState.hiddenChunks.get(toTime(date.value)));
     let moreLink = computed(() => {
-        let num = hiddenChunks.value.length;
+        let num = length(hiddenChunks.value);
         let text = '+' + num + ' more';
         return createContent(options.moreLinkContent, () => ({num, text}), text);
     });

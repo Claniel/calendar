@@ -1,5 +1,5 @@
 import {onCleanup, signal} from 'lowrender';
-import {height, repositionEvent} from '#lib';
+import {height, length, repositionEvent} from '#lib';
 import {InteractableEvent} from '#components';
 
 /** refs: the map where the event leaves its reposition function for the view under its id */
@@ -13,7 +13,7 @@ export function AllDayEvent({state, viewState, chunk, id, refs}) {
         forceMargin: () => margin.value,
         styles(style) {
             let {gridColumn, dates, event} = chunk.value;
-            style['grid-column'] = `${gridColumn} / span ${dates.length}`;
+            style['grid-column'] = `${gridColumn} / span ${length(dates)}`;
             if (margin.value || event._margin) {
                 style['margin-block-start'] = `${event._margin ?? margin.value}px`;
             }

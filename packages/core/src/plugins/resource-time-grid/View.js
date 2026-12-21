@@ -1,5 +1,5 @@
 import {computed, each, effect, signal, swap, tick, untrack, when} from 'lowrender';
-import {isRtl} from '#lib';
+import {assign, isRtl, length} from '#lib';
 import {ColHead, DayHeader, prop} from '#components';
 import {slotState, timeGridState} from '../time-grid/state.js';
 import TimeGridView from '../time-grid/View.js';
@@ -11,9 +11,9 @@ let index = (item, index) => index;
 
 export default function View({state}) {
     let {options} = state;
-    let viewState = Object.assign(slotState(state), {viewResources: computed(viewResources(state))});
+    let viewState = assign(slotState(state), {viewResources: computed(viewResources(state))});
     timeGridState(state, viewState, grid);
-    let groupSize = () => viewState.grid[0].length;
+    let groupSize = () => length(viewState.grid[0]);
     // The texts of the resource labels by the keys of their groups
     let labels = signal({});
 
@@ -40,7 +40,7 @@ export default function View({state}) {
             let day = viewState.grid.map(days => days[0]).find(day => day.dayStart >= target);
             if (day) {
                 mainEl.scrollLeft = (mainEl.scrollWidth - viewState.sidebarWidth) /
-                    (viewState.grid.length * groupSize()) * (day.gridColumn - 1) * (isRtl() ? -1 : 1);
+                    (length(viewState.grid) * groupSize()) * (day.gridColumn - 1) * (isRtl() ? -1 : 1);
             }
         }
     }
@@ -57,8 +57,8 @@ export default function View({state}) {
                         date,
                         className: () => groupSize() > 1 ? options.theme.colGroup : undefined,
                         weekday: () => options.datesAboveResources,
-                        colSpan: () => days.value.length,
-                        colIndex: () => 1 + group.value * days.value.length,
+                        colSpan: () => length(days.value),
+                        colIndex: () => 1 + group.value * length(days.value),
                         disabled: () => options.datesAboveResources && day.value.disabled,
                         highlight: () => options.datesAboveResources && day.value.highlight
                     },
@@ -98,7 +98,7 @@ export default function View({state}) {
             mode => mode === 'resource'
                 ? each(() => viewState.grid, index, days => NowIndicator({state, viewState, days: () => days.value}))
                 : NowIndicator({
-                    state, viewState, days: all, span: () => mode === 'date' ? groupSize() : viewState.grid.length
+                    state, viewState, days: all, span: () => mode === 'date' ? groupSize() : length(viewState.grid)
                 })
         );
     }

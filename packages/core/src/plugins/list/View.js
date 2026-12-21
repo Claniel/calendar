@@ -1,7 +1,7 @@
 import {computed, each, tags, when} from 'lowrender';
 import {
-    addDay, bgEvent, cloneDate, contentFrom, createContent, createEventChunk, eventIntersects, intl, isFunction,
-    outsideRange, toViewWithLocalDates
+    addDay, bgEvent, cloneDate, contentFrom, createContent, createEventChunk, eventIntersects, intl, isFunction, length,
+    outsideRange, toTime, toViewWithLocalDates
 } from '#lib';
 import {attach, setMainEl} from '#components';
 import {Day} from './Day.js';
@@ -17,12 +17,12 @@ export default function View({state}) {
     // The days with their events, the days without events are not shown
     let days = computed(() => state.viewDates
         .map(date => ({date, chunks: createChunks(date, state.filteredEvents, options.validRange)}))
-        .filter(({chunks}) => chunks.length)
+        .filter(({chunks}) => length(chunks))
     );
 
     return setMainEl(state, section({class: () => options.theme.main},
-        when(() => days.value.length,
-            () => each(() => days.value, ({date}) => date.getTime(), day => Day({state, formats, day})),
+        when(() => length(days.value),
+            () => each(() => days.value, ({date}) => toTime(date), day => Day({state, formats, day})),
             () => NoEvents({state})
         )
     ));

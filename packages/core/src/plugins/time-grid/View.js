@@ -1,5 +1,5 @@
 import {computed, each, effect, signal, swap, tags, tick, untrack, when} from 'lowrender';
-import {contentFrom, contentResized, empty, resizeObserver, runReposition, toSeconds} from '#lib';
+import {contentFrom, contentResized, empty, length, resizeObserver, runReposition, toSeconds} from '#lib';
 import {attach, ColHead, DayHeader, observeSize, prop, setMainEl} from '#components';
 import {createAllDayContent} from './lib.js';
 import {slotState, timeGridState} from './state.js';
@@ -41,7 +41,7 @@ export default function View({state, viewState = timeGridState(state, slotState(
 
     function Days(allDay) {
         return each(days, index, (day, i) => Day({
-            state, viewState, day, allDay, noIeb: () => i + 1 === days().length, noBeb: () => !allDay
+            state, viewState, day, allDay, noIeb: () => i + 1 === length(days()), noBeb: () => !allDay
         }));
     }
 
@@ -83,7 +83,7 @@ export default function View({state, viewState = timeGridState(state, slotState(
             {
                 class: cls('main'),
                 style: () => ({
-                    '--ec-grid-cols': days().length,
+                    '--ec-grid-cols': length(days()),
                     '--ec-col-group-span': viewState.grid[0]?.length,
                     '--ec-col-width': options.columnWidth ?? 'minmax(0, 1fr)',
                     '--ec-slot-label-periodicity': viewState.slotLabelPeriodicity,

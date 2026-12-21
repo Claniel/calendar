@@ -1,5 +1,5 @@
 import {computed, swap, tags} from 'lowrender';
-import {keys} from '#lib';
+import {keys, length} from '#lib';
 import {Buttons} from './Buttons.js';
 
 let {div, nav} = tags;
@@ -17,7 +17,7 @@ export function Toolbar({state}) {
 
     return nav({class: () => options.theme.toolbar},
         swap(() => sections.value, sections => keys(sections).map(key =>
-            div({class: `ec-${key}`}, sections[key].map(buttons => buttons.length > 1
+            div({class: `ec-${key}`}, sections[key].map(buttons => length(buttons) > 1
                 ? div({class: () => options.theme.buttonGroup}, Buttons({state, buttons}))
                 : Buttons({state, buttons})
             ))
